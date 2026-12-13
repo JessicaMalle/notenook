@@ -43,7 +43,7 @@ export function HomeScreen({
       >
         <div className="flex items-center gap-2.5" data-tauri-drag-region>
           <img
-            src="/nooki.png"
+            src="/nooki-icon.png"
             alt="NoteNook"
             className="w-7 h-7 rounded-lg object-cover ring-1 ring-white/15 shadow-sm"
           />
