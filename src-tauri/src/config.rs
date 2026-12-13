@@ -26,11 +26,21 @@ pub fn load_config(app_config_dir: &Path) -> Result<AppConfig, String> {
 pub fn save_config(app_config_dir: &Path, config: &AppConfig) -> Result<(), String> {
     fs::create_dir_all(app_config_dir)
         .map_err(|e| format!("Impossible de créer le dossier de configuration : {e}"))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(app_config_dir, fs::Permissions::from_mode(0o700));
+    }
     let path = get_config_file_path(app_config_dir);
     let json = serde_json::to_string_pretty(config)
         .map_err(|e| format!("Erreur de sérialisation config : {e}"))?;
     let tmp = app_config_dir.join(format!(".config.{}.tmp", Uuid::new_v4()));
     fs::write(&tmp, json).map_err(|e| format!("Erreur d'écriture config : {e}"))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&tmp, fs::Permissions::from_mode(0o600));
+    }
     fs::rename(&tmp, &path).map_err(|e| format!("Erreur de sauvegarde config : {e}"))?;
     Ok(())
 }

@@ -1,6 +1,6 @@
 [package]
 name = "notenook"
-version = "0.1.0"
+version = "0.1.1"
 description = "Grimoire de notes Markdown local-first synchronisé avec Git"
 authors = ["Jessica"]
 edition = "2021"

@@ -25,7 +25,8 @@ pub struct RepoSummary {
 
 fn git_cmd(repo_path: &Path) -> Command {
     let mut cmd = Command::new("git");
-    cmd.current_dir(repo_path)
+    cmd.args(["-c", "protocol.ext.allow=never"])
+        .current_dir(repo_path)
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GCM_INTERACTIVE", "never");
     cmd
@@ -33,9 +34,33 @@ fn git_cmd(repo_path: &Path) -> Command {
 
 fn git_raw_cmd() -> Command {
     let mut cmd = Command::new("git");
-    cmd.env("GIT_TERMINAL_PROMPT", "0")
+    cmd.args(["-c", "protocol.ext.allow=never"])
+        .env("GIT_TERMINAL_PROMPT", "0")
         .env("GCM_INTERACTIVE", "never");
     cmd
+}
+
+pub fn validate_git_remote_url(url: &str) -> Result<(), String> {
+    let trimmed = url.trim();
+    if trimmed.is_empty()
+        || trimmed.starts_with('-')
+        || trimmed.chars().any(|c| c.is_control() || c.is_whitespace())
+    {
+        return Err("URL ou chemin Git invalide".to_string());
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.starts_with("ext::") || lower.starts_with("fd::") {
+        return Err("Protocole Git interdit".to_string());
+    }
+    let is_scheme = lower.starts_with("https://")
+        || lower.starts_with("http://")
+        || lower.starts_with("ssh://");
+    let is_scp = trimmed.contains('@') && trimmed.contains(':') && !trimmed.contains("://");
+    let is_local_dir = Path::new(trimmed).is_absolute() && Path::new(trimmed).is_dir();
+    if !is_scheme && !is_scp && !is_local_dir {
+        return Err("URL de dépôt Git non autorisée".to_string());
+    }
+    Ok(())
 }
 
 pub fn parse_remote_slug(url: &str) -> Option<String> {
@@ -142,13 +167,16 @@ pub fn init_grimoire_repo(repo_path: &Path, remote_url: Option<&str>) -> Result<
 }
 
 pub fn clone_grimoire_repo(url: &str, dest_path: &Path) -> Result<(), String> {
+    let trimmed = url.trim();
+    validate_git_remote_url(trimmed)?;
     if let Some(parent) = dest_path.parent() {
         fs::create_dir_all(parent)
             .map_err(|e| format!("Impossible de créer le dossier parent : {e}"))?;
     }
     let out = git_raw_cmd()
         .arg("clone")
-        .arg(url.trim())
+        .arg("--")
+        .arg(trimmed)
         .arg(dest_path)
         .output()
         .map_err(|e| format!("Impossible d'exécuter git clone : {e}"))?;
@@ -164,6 +192,8 @@ pub fn clone_grimoire_repo(url: &str, dest_path: &Path) -> Result<(), String> {
 }
 
 pub fn set_remote_origin(repo_path: &Path, url: &str) -> Result<(), String> {
+    let trimmed = url.trim();
+    validate_git_remote_url(trimmed)?;
     let exists = git_cmd(repo_path)
         .args(["remote", "get-url", "origin"])
         .output()
@@ -172,11 +202,11 @@ pub fn set_remote_origin(repo_path: &Path, url: &str) -> Result<(), String> {
 
     let out = if exists {
         git_cmd(repo_path)
-            .args(["remote", "set-url", "origin", url])
+            .args(["remote", "set-url", "origin", "--", trimmed])
             .output()
     } else {
         git_cmd(repo_path)
-            .args(["remote", "add", "origin", url])
+            .args(["remote", "add", "origin", "--", trimmed])
             .output()
     }
     .map_err(|e| format!("Erreur git remote : {e}"))?;
@@ -864,5 +894,14 @@ mod tests {
         assert!(copy_path.exists());
         let copy_content = fs::read_to_string(copy_path).unwrap();
         assert!(copy_content.contains("Local edit from A"));
+    }
+
+    #[test]
+    fn test_rejects_unsafe_remote_urls() {
+        assert!(validate_git_remote_url("--upload-pack=evil").is_err());
+        assert!(validate_git_remote_url("ext::sh -c id").is_err());
+        assert!(validate_git_remote_url("fd::3").is_err());
+        assert!(validate_git_remote_url("https://github.com/JessicaMalle/notenook.git").is_ok());
+        assert!(validate_git_remote_url("git@github.com:JessicaMalle/notenook.git").is_ok());
     }
 }

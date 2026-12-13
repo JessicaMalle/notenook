@@ -1,4 +1,5 @@
 import type { JSONContent } from '@tiptap/core';
+import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 
 export interface SplitMarkdown {
@@ -83,7 +84,7 @@ export function markdownBodyToTiptapHtml(
   const withTasks = transformTaskListsInHtml(rawHtml);
 
   // Rewrite local image src attributes while preserving original relative path in data-rel-src
-  return withTasks.replace(/<img\b([^>]*)>/gi, (_full, attrs: string) => {
+  const rewrittenHtml = withTasks.replace(/<img\b([^>]*)>/gi, (_full, attrs: string) => {
     const srcMatch = /\bsrc="([^"]*)"/i.exec(attrs);
     if (!srcMatch) return `<img${attrs}>`;
     const origSrc = srcMatch[1];
@@ -95,6 +96,22 @@ export function markdownBodyToTiptapHtml(
     const replacedAttrs = attrs.replace(/\bsrc="[^"]*"/i, `src="${resolved}" ${relAttr}`);
     return `<img${replacedAttrs}>`;
   });
+
+  if (typeof (DOMPurify as unknown as { sanitize?: unknown })?.sanitize === 'function') {
+    return DOMPurify.sanitize(rewrittenHtml, {
+      ADD_ATTR: ['data-type', 'data-checked', 'data-rel-src'],
+      ALLOWED_URI_REGEXP:
+        /^(?:(?:https?|mailto|asset|data|blob):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
+      FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form'],
+    });
+  }
+
+  // Fallback for DOM-less Node test environments (Tauri WebView always executes DOMPurify above)
+  return rewrittenHtml
+    .replace(/<(script|style|iframe|object|embed|form)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(script|iframe|object|embed)\b[^>]*\/?>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|src)\s*=\s*(["'])\s*(?:javascript|vbscript):[^"']*\2/gi, '$1=$2#$2');
 }
 
 function serializeMarks(text: string, marks: JSONContent['marks']): string {

@@ -9,6 +9,14 @@ interface ReadingViewProps {
   onOpenWikilink: (target: string) => void;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function stripFrontmatter(md: string): string {
   const clean = md.replace(/^\ufeff/, '');
   if (clean.startsWith('---\n')) {
@@ -27,7 +35,7 @@ export function ReadingView({ grimoirePath, content, onOpenWikilink }: ReadingVi
     body = body.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_m, target: string, alias?: string) => {
       const cleanTarget = target.trim();
       const label = (alias ?? cleanTarget).trim();
-      return `<a href="#wikilink" class="nn-wikilink" data-wikilink="${cleanTarget.replace(/"/g, '&quot;')}">${label}</a>`;
+      return `<a href="#wikilink" class="nn-wikilink" data-wikilink="${escapeHtml(cleanTarget)}">${escapeHtml(label)}</a>`;
     });
 
     // Transform local image paths ![alt](assets/...)
@@ -42,6 +50,7 @@ export function ReadingView({ grimoirePath, content, onOpenWikilink }: ReadingVi
     const rawHtml = marked.parse(body, { gfm: true, breaks: true }) as string;
     return DOMPurify.sanitize(rawHtml, {
       ADD_ATTR: ['data-wikilink'],
+      FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form'],
     });
   }, [content, grimoirePath]);
 

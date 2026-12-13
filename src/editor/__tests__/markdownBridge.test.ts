@@ -26,6 +26,16 @@ describe('markdownBridge', () => {
     expect(html).toContain('data-rel-src="assets/pic.png"');
   });
 
+  it('strips unsafe scripts, inline event handlers and javascript URIs', () => {
+    const html = markdownBodyToTiptapHtml(
+      'Hello <script>alert(1)</script><img src="x" onerror="alert(2)"> [bad](javascript:alert(3))',
+      (rel) => rel
+    );
+    expect(html).not.toContain('<script');
+    expect(html).not.toContain('onerror=');
+    expect(html.toLowerCase()).not.toContain('javascript:');
+  });
+
   it('serializes Tiptap JSON back to clean Markdown preserving frontmatter and relSrc', () => {
     const md = tiptapJsonToMarkdown(
       {

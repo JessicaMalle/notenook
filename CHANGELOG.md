@@ -5,6 +5,14 @@ All notable changes to **NoteNook** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-13
+
+### Security
+- Sanitized WYSIWYG Markdown-to-TipTap HTML via **DOMPurify** (`src/editor/markdownBridge.ts`) and strengthened Reading View wikilink HTML escaping & forbidden tags (`script`, `style`, `iframe`, `object`, `embed`, `form`).
+- Removed `'unsafe-inline'` from `script-src` in `tauri.conf.json` (moved theme init to `/theme-init.js`) and scoped `assetProtocol` away from wildcard `**` to `["$HOME/**", "/Volumes/**", "$TEMP/**"]`.
+- Hardened Git remote/clone URLs (`protocol.ext.allow=never`, `validate_git_remote_url`, `--` delimiters) and enforced `0700`/`0600` permissions on config directory/file.
+- Added `SECURITY.md`.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
