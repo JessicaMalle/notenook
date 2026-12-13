@@ -6,6 +6,7 @@ interface SettingsModalProps {
   open: boolean;
   theme: ThemeMode;
   locale: Locale;
+  appVersion: string;
   dumpVault: GrimoireCard | null;
   onClose: () => void;
   onChangeTheme: (theme: ThemeMode) => void;
@@ -17,6 +18,7 @@ export function SettingsModal({
   open,
   theme,
   locale,
+  appVersion,
   dumpVault,
   onClose,
   onChangeTheme,
@@ -90,7 +92,10 @@ export function SettingsModal({
           </div>
         )}
 
-        <div className="flex justify-end pt-1">
+        <div className="flex items-center justify-between pt-1">
+          <span className="text-[11px] font-mono text-[var(--text-muted)]">
+            NoteNook v{appVersion}
+          </span>
           <button
             type="button"
             onClick={onClose}

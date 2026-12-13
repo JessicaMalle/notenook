@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getVersion } from '@tauri-apps/api/app';
 import { listen } from '@tauri-apps/api/event';
 import { open as openFolderDialog } from '@tauri-apps/plugin-dialog';
 import { MentalDumpView } from '@/components/dump/MentalDumpView';
@@ -91,6 +92,13 @@ export function App() {
   const [reopenMoveEntryPath, setReopenMoveEntryPath] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [appVersion, setAppVersion] = useState<string>(__APP_VERSION__);
+
+  useEffect(() => {
+    getVersion()
+      .then((v) => setAppVersion(v))
+      .catch(() => {});
+  }, []);
 
   const lastTypedAtRef = useRef(0);
   const saveTimerRef = useRef<number | null>(null);
@@ -446,6 +454,7 @@ export function App() {
           <HomeScreen
             grimoires={grimoires}
             openDumpCount={openDumpCount}
+            appVersion={appVersion}
             onOpenGrimoire={(card) => void handleOpenGrimoire(card)}
             onOpenDump={() => setScreen('dump')}
             onCreateNew={() =>
@@ -730,6 +739,7 @@ export function App() {
           open={settingsOpen}
           theme={theme}
           locale={locale}
+          appVersion={appVersion}
           dumpVault={dumpVault}
           onClose={() => setSettingsOpen(false)}
           onChangeTheme={async (nextTheme) => {
