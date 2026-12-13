@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- Vibrant purple-to-magenta gradient matching the macOS Dock style -->
+    <linearGradient id="bg-grad" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#5227C8"/>
+      <stop offset="50%" stop-color="#8B2CF5"/>
+      <stop offset="100%" stop-color="#E943C5"/>
+    </linearGradient>
+
+    <!-- Subtle top-left luminance bloom -->
+    <radialGradient id="bg-glow" cx="28%" cy="22%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft drop shadow for foreground white glyphs -->
+    <filter id="glyph-shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#280954" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- macOS squircle base -->
+  <rect x="64" y="64" width="896" height="896" rx="205" fill="url(#bg-grad)"/>
+  <rect x="64" y="64" width="896" height="896" rx="205" fill="url(#bg-glow)"/>
+  <rect x="68" y="68" width="888" height="888" rx="201" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="6"/>
+
+  <!-- Precision Lucide brain geometry with Lucide's exact default stroke-width="2" -->
+  <g transform="translate(118, 114) scale(27.0)" filter="url(#glyph-shadow)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+    <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+    <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>
+    <path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/>
+    <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/>
+    <path d="M3.477 10.896a4 4 0 0 1 .585-.396"/>
+    <path d="M19.938 10.5a4 4 0 0 1 .585.396"/>
+    <path d="M6 18a4 4 0 0 1-1.967-.516"/>
+    <path d="M19.967 17.484A4 4 0 0 1 18 18"/>
+  </g>
+
+  <!-- 4-point AI sparkle star (bottom-right, crisp clean silhouette) -->
+  <path
+    d="M 768 648 C 784 711, 813 740, 876 756 C 813 772, 784 801, 768 864 C 752 801, 723 772, 660 756 C 723 740, 752 711, 768 648 Z"
+    fill="#FFFFFF"
+    filter="url(#glyph-shadow)"
+  />
+</svg>
