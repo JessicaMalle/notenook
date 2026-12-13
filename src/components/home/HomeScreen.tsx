@@ -6,6 +6,7 @@ import { GrimoireCard } from './GrimoireCard';
 interface HomeScreenProps {
   grimoires: GrimoireCardType[];
   openDumpCount: number;
+  appVersion: string;
   onOpenGrimoire: (card: GrimoireCardType) => void;
   onOpenDump: () => void;
   onCreateNew: () => void;
@@ -19,6 +20,7 @@ interface HomeScreenProps {
 export function HomeScreen({
   grimoires,
   openDumpCount,
+  appVersion,
   onOpenGrimoire,
   onOpenDump,
   onCreateNew,
@@ -40,10 +42,21 @@ export function HomeScreen({
         style={{ borderColor: 'var(--border-subtle)' }}
       >
         <div className="flex items-center gap-2.5" data-tauri-drag-region>
-          <span className="text-base" aria-hidden="true">
-            🔮
-          </span>
+          <img
+            src="/nooki.png"
+            alt="NoteNook"
+            className="w-7 h-7 rounded-lg object-cover ring-1 ring-white/15 shadow-sm"
+          />
           <span className="font-semibold text-sm tracking-tight">{t.app.name}</span>
+          <span
+            className="px-1.5 py-0.5 rounded-md text-[10px] font-mono border text-[var(--text-muted)]"
+            style={{
+              borderColor: 'var(--border-subtle)',
+              backgroundColor: 'var(--bg-elevated)',
+            }}
+          >
+            v{appVersion}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -147,6 +160,11 @@ export function HomeScreen({
                 className="rounded-2xl border border-dashed p-12 flex flex-col items-center text-center gap-6"
                 style={{ borderColor: 'var(--border-subtle)' }}
               >
+                <img
+                  src="/nooki.png"
+                  alt="Nooki"
+                  className="w-24 h-24 rounded-2xl object-cover shadow-lg ring-1 ring-white/15"
+                />
                 <div className="flex flex-col gap-2">
                   <p className="text-sm font-medium text-[var(--text-primary)]">
                     {t.home.emptyTitle}

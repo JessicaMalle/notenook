@@ -1,4 +1,7 @@
-# NoteNook
+<div align="center">
+  <img src="https://raw.githubusercontent.com/JessicaMalle/notenook/main/docs/nooki.png" alt="Nooki — NoteNook mascot" width="132" />
+  <h1>NoteNook</h1>
+</div>
 
 A cozy, local-first Markdown notes, mental dump sanctuary & todo list desktop app, synced with Git.
 
